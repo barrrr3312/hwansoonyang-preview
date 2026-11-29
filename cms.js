@@ -370,7 +370,7 @@ function itemControl040(o,i){
 }
 function assessor040(focusLabel){
   app.innerHTML=`<div class="assessor041"><h1>${ico('search')} 아이템 옵션 감정기</h1><section>
-    <label>아이템 선택<input placeholder="아이템 이름 또는 약칭 검색" value="${esc(itemQuery040)}" oninput="if(!event.isComposing)filterItems040(this.value)" oncompositionend="filterItems040(this.value)"></label>
+    <label>아이템 선택<input placeholder="아이템 이름 또는 약칭 검색" value="${esc(itemQuery040)}" oninput="filterItems040(this.value)" oncompositionend="filterItems040(this.value)"></label>
     <select id="itemSelect040" aria-label="감정할 아이템" onchange="itemSelect040(Number(this.value))"></select>
     <div id="itemSummary040"></div>
   </section><div id="itemDetails040"></div></div>`;
