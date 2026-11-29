@@ -58,7 +58,187 @@ function edit040(i){editing=i;let p=posts[i];draft040={...fresh040(),...clone040
 function savePost040(pub){let p=clone040(draft040);p.title=p.title.trim();p.pub=pub;p.body=p.blocks.map(b=>Array.isArray(b.value)?b.value.map(x=>x.name+' '+x.text).join('\n'):b.type==='image'?'':b.value).join('\n');if(!p.title||pub&&!p.body.trim()&&!p.blocks.some(b=>b.type==='image'&&b.value))return toast('제목과 내용을 확인하세요');let a=posts.slice();if(editing<0)a.unshift(p);else a[editing]=p;if(persist040('posts',a)){posts=a;new040();toast('로컬 저장 완료')}}
 function content040(p){return (p.blocks||[{type:'text',value:p.body||''}]).map(b=>{let v=b.value;if(Array.isArray(v)){let rows=v.filter(x=>x.text&&(b.type!=='roles'||guideRole==='전체'||guideRole===x.name));return `<section><h3>${esc(blockLabels[b.type])}</h3>${b.type==='roles'?`<div class="roles cms-roles">${['전체',...v.map(x=>x.name)].map(n=>btn(esc(n),`guideRole=${JSON.stringify(n)};refreshContent040()`,guideRole===n)).join('')}</div>`:''}${rows.map(x=>`<div class="turn"><strong>${esc(x.name)}</strong><div class="cms-text">${esc(x.text)}</div></div>`).join('')}</section>`}if(!v)return '';let body=b.type==='image'?`<img class="cms-image" src="${esc(safeImage040(v))}">`:b.type==='table'?`<div class="cms-table"><table>${v.split('\n').map(r=>`<tr>${r.split('|').map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`:b.type==='checklist'||b.type==='order'?`<${b.type==='order'?'ol':'ul'}>${v.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</${b.type==='order'?'ol':'ul'}>`:b.type==='link'&&/^https?:\/\/[^\s]+$/.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:`<div class="cms-text">${esc(v)}</div>`;return `<section><h3>${esc(blockLabels[b.type])}</h3>${body}</section>`}).join('')}
 let viewed040=null;function refreshContent040(){if($('content040'))$('content040').innerHTML=content040(viewed040)}function show040(p,preview=false){viewed040=p;guideRole='전체';let d=document.createElement('dialog');d.className='cms-dialog';d.innerHTML=`<div class="line"><small>${preview?'미리보기':esc(p.cat)}</small><button onclick="closeScreenDialog(this.closest('dialog'))">닫기</button></div><h1>${ico(p.icon||defaultPostIcon(p.cat))} ${esc(p.title)}</h1><p>${esc(p.summary||'')}</p><div id="content040"></div>`;document.body.append(d);refreshContent040();d.addEventListener('close',()=>d.remove());d.showModal();return d}function preview040(){openScreenOverlay({kind:'preview'})}
-guideList=function(){let a=posts.map((p,i)=>({p,i})).filter(({p})=>p.pub&&(cat==='전체'||p.cat===cat)&&`${p.title} ${p.body||''} ${p.summary||''}`.includes(gq));$('guidelist').innerHTML=a.map(({p,i})=>`<section><button class="tile wide" onclick="openScreenOverlay({kind:'post',index:${i}})"><div class="post-heading">${ico(p.icon||defaultPostIcon(p.cat))}<div><small>${esc(p.cat)}</small><h2>${esc(p.title)}</h2><small>${esc(p.summary||'')}</small></div></div></button></section>`).join('')||'<section class="empty">등록된 공략이 없습니다.</section>'};
+const BUILT_IN_GUIDES_040=[
+  {
+    "cat": "레이드",
+    "title": "얼음성 메피노 (4단계)",
+    "page": "iceMephino",
+    "summary": "2순 3완 · 지속성 세팅",
+    "icon": "raid",
+    "type": "raid",
+    "pub": true,
+    "blocks": [
+      {
+        "type": "party",
+        "value": "2순 3완 · 지속성 세팅"
+      },
+      {
+        "type": "order",
+        "value": [
+          {
+            "name": "1순",
+            "text": "1턴 지우대\n2턴 이후 은혜"
+          },
+          {
+            "name": "2순",
+            "text": "1턴부터 수면\n우대 1턴에 지우대"
+          },
+          {
+            "name": "1~3완",
+            "text": "지속성 딜펫 배3 / 펫탑활"
+          }
+        ]
+      },
+      {
+        "type": "reward",
+        "value": "삼위일체\n열공의 도끼\n머슬링 귀걸이\n얼음부메랑\n크리스탈(1200P)\n얼음성 포인트(1P)\n경험치 구(1시간)"
+      }
+    ],
+    "body": "2순 3완 · 지속성 세팅\n1순 1턴 지우대\n2턴 이후 은혜\n2순 1턴부터 수면\n우대 1턴에 지우대\n1~3완 지속성 딜펫 배3 / 펫탑활\n삼위일체\n열공의 도끼\n머슬링 귀걸이\n얼음부메랑\n크리스탈(1200P)\n얼음성 포인트(1P)\n경험치 구(1시간)",
+    "stage": 4,
+    "element": "지"
+  },
+  {
+    "cat": "레이드",
+    "title": "얼음성 흑룡 (5단계)",
+    "page": "iceRaid",
+    "summary": "2순 3완 · 수 세팅",
+    "icon": "raid",
+    "type": "raid",
+    "pub": true,
+    "blocks": [
+      {
+        "type": "party",
+        "value": "2순 3완 · 수 세팅"
+      },
+      {
+        "type": "order",
+        "value": [
+          {
+            "name": "1순",
+            "text": "1턴 수우대\n2턴 이후 은혜"
+          },
+          {
+            "name": "2순",
+            "text": "1턴 흑룡 무지개\n2턴 이후 수면\n우대 1턴에 우 수우대"
+          },
+          {
+            "name": "1~3완",
+            "text": "수속성 딜펫 배3 / 펫탑활"
+          }
+        ]
+      },
+      {
+        "type": "reward",
+        "value": "흑룡의 발톱\n검은불꽃 장궁\n마리네아의 거울\n크리스탈(1200P)\n경험치 구슬(2시간)\n얼음성 포인트(1P)"
+      }
+    ],
+    "body": "2순 3완 · 수 세팅\n1순 1턴 수우대\n2턴 이후 은혜\n2순 1턴 흑룡 무지개\n2턴 이후 수면\n우대 1턴에 우 수우대\n1~3완 수속성 딜펫 배3 / 펫탑활\n흑룡의 발톱\n검은불꽃 장궁\n마리네아의 거울\n크리스탈(1200P)\n경험치 구슬(2시간)\n얼음성 포인트(1P)",
+    "stage": 5,
+    "element": "수"
+  },
+  {
+    "cat": "레이드",
+    "title": "얼음성 언딘 (6단계)",
+    "page": "iceUndine",
+    "summary": "2순 3완 · 지속성 세팅",
+    "icon": "raid",
+    "type": "raid",
+    "pub": true,
+    "blocks": [
+      {
+        "type": "party",
+        "value": "2순 3완 · 지속성 세팅"
+      },
+      {
+        "type": "order",
+        "value": [
+          {
+            "name": "1순",
+            "text": "1턴 오로라\n2턴 이후 은혜"
+          },
+          {
+            "name": "2순",
+            "text": "1턴 지우대\n2턴 이후 수면\n우대 1턴에 지우대"
+          },
+          {
+            "name": "1~3완",
+            "text": "지속성 딜펫 배3 / 펫탑활\n언딘 무지개 시 1완"
+          }
+        ]
+      },
+      {
+        "type": "reward",
+        "value": "초신성 갑옷\n삼위일체(개)의 구슬\n강화석(10%)\n페트 알(우라노스)\n얼음성 포인트(2P)\n경험치 구슬(2시간)"
+      }
+    ],
+    "body": "2순 3완 · 지속성 세팅\n1순 1턴 오로라\n2턴 이후 은혜\n2순 1턴 지우대\n2턴 이후 수면\n우대 1턴에 지우대\n1~3완 지속성 딜펫 배3 / 펫탑활\n언딘 무지개 시 1완\n초신성 갑옷\n삼위일체(개)의 구슬\n강화석(10%)\n페트 알(우라노스)\n얼음성 포인트(2P)\n경험치 구슬(2시간)",
+    "stage": 6,
+    "element": "지"
+  },
+  {
+    "cat": "레이드",
+    "title": "얼음성 헤티아 (7단계)",
+    "page": "iceHetia",
+    "summary": "2순 3완 · 수 세팅",
+    "icon": "raid",
+    "type": "raid",
+    "pub": true,
+    "blocks": [
+      {
+        "type": "party",
+        "value": "2순 3완 · 수 세팅"
+      },
+      {
+        "type": "order",
+        "value": [
+          {
+            "name": "1순",
+            "text": "1턴 수우대\n2턴 이후 은혜"
+          },
+          {
+            "name": "2순",
+            "text": "1턴 헤티아 무지개\n2턴 이후 수면\n우대 1턴에 우 수우대"
+          },
+          {
+            "name": "1~3완",
+            "text": "수속성 딜펫 배3 / 펫탑활"
+          }
+        ]
+      },
+      {
+        "type": "reward",
+        "value": "헤티아의 창\n삼위일체(진)의 심장\n헤티아의 머리장식\n강화석(10%)\n절망의 열쇠\n얼음성 포인트(2P)\n경험치 구슬(2시간)"
+      }
+    ],
+    "body": "2순 3완 · 수 세팅\n1순 1턴 수우대\n2턴 이후 은혜\n2순 1턴 헤티아 무지개\n2턴 이후 수면\n우대 1턴에 우 수우대\n1~3완 수속성 딜펫 배3 / 펫탑활\n헤티아의 창\n삼위일체(진)의 심장\n헤티아의 머리장식\n강화석(10%)\n절망의 열쇠\n얼음성 포인트(2P)\n경험치 구슬(2시간)",
+    "stage": 7,
+    "element": "수"
+  }
+];
+let iceCastleOnly040=false;
+function guidePosts040(){return [...posts,...BUILT_IN_GUIDES_040];}
+
+function iceRaidPage040(){
+  const guide=BUILT_IN_GUIDES_040.find(entry=>entry.page===page);
+  const [party,steps,rewards]=guide.blocks;
+  const turnCard=(label,action,highlight=false)=>
+    `<div class="turn"${highlight?' style="border:1px solid #EDCB90"':''}>
+      ${label?`<small>${esc(label)}</small>`:''}
+      <strong${highlight?' style="color:#EDCB90"':''}>${esc(action)}</strong>
+    </div>`;
+  app.innerHTML=`<div class="line"><h1>${esc(guide.title)}</h1></div>
+    <section><details open><summary>권장 파티 · 2순 3완</summary><p>${esc(party.value)}</p></details></section>
+    <section><div class="line"><h2>${guide.stage}단계 · 전체</h2><strong style="color:${colors[els.indexOf(guide.element)]}">${guide.element}속성</strong></div>
+      ${steps.value.map(({name,text})=>`<h3>${esc(name)}</h3>`+text.split('\n').map(line=>{
+        const turn=/^(\d+턴(?: 이후|부터)?) (.+)$/.exec(line);
+        if(turn)return turnCard(turn[1],turn[2]);
+        return turnCard('',line,line.startsWith('우대'));
+      }).join('')).join('')}
+    </section>
+    <section><h2>획득 가능 보상</h2>${rewards.value.split('\n').map(reward=>turnCard('',reward)).join('')}</section>`;
+}
+guideList=function(){let a=guidePosts040().map((p,i)=>({p,i})).filter(({p})=>p.pub&&(cat==='전체'||p.cat===cat)&&(cat!=='레이드'||!iceCastleOnly040||BUILT_IN_GUIDES_040.includes(p))&&`${p.title} ${p.body||''} ${p.summary||''}`.includes(gq));$('guidelist').innerHTML=a.map(({p,i})=>`<section><button class="tile wide" onclick="${BUILT_IN_GUIDES_040.includes(p)?`go('${p.page}')`:`openScreenOverlay({kind:'post',index:${i}})`}"><div class="post-heading">${ico(p.icon||defaultPostIcon(p.cat))}<div><small>${esc(p.cat)}</small><h2>${esc(p.title)}</h2><small>${esc(p.summary||'')}</small></div></div></button></section>`).join('')||'<section class="empty">등록된 공략이 없습니다.</section>'};
 function assess040(a,b,v){let best=Math.max(a,b),worst=Math.min(a,b);return {best,worst,valid:Number.isInteger(v)&&v>=worst&&v<=best,deficit:best-v}}
 function signed041(v){return (Number(v)>0?'+':'')+Number(v)}
 function stat041(n){return n.includes('공격')?['sword','#F87171']:n.includes('순발')?['speed','#FACC15']:n.includes('방어')?['shield','#60A5FA']:n.includes('체력')?['heart','#4ADE80']:['calc','#EDCB90']}
