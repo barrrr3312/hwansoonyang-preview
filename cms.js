@@ -102,14 +102,14 @@ const BUILT_IN_GUIDES_040=[
     "cat": "레이드",
     "title": "얼음성 흑룡 (5단계)",
     "page": "iceRaid",
-    "summary": "2순 3완 · 수 세팅",
+    "summary": "2순 3완 · 수속성 세팅",
     "icon": "raid",
     "type": "raid",
     "pub": true,
     "blocks": [
       {
         "type": "party",
-        "value": "2순 3완 · 수 세팅"
+        "value": "2순 3완 · 수속성 세팅"
       },
       {
         "type": "order",
@@ -120,7 +120,7 @@ const BUILT_IN_GUIDES_040=[
           },
           {
             "name": "2순",
-            "text": "1턴 흑룡 무지개\n2턴 이후 수면\n우대 1턴에 우 수우대"
+            "text": "1턴 흑룡 무지개\n2턴 이후 수면\n우대 1턴에 수우대"
           },
           {
             "name": "1~3완",
@@ -133,7 +133,7 @@ const BUILT_IN_GUIDES_040=[
         "value": "흑룡의 발톱\n검은불꽃 장궁\n마리네아의 거울\n크리스탈(1200P)\n경험치 구슬(2시간)\n얼음성 포인트(1P)"
       }
     ],
-    "body": "2순 3완 · 수 세팅\n1순 1턴 수우대\n2턴 이후 은혜\n2순 1턴 흑룡 무지개\n2턴 이후 수면\n우대 1턴에 우 수우대\n1~3완 수속성 딜펫 배3 / 펫탑활\n흑룡의 발톱\n검은불꽃 장궁\n마리네아의 거울\n크리스탈(1200P)\n경험치 구슬(2시간)\n얼음성 포인트(1P)",
+    "body": "2순 3완 · 수속성 세팅\n1순 1턴 수우대\n2턴 이후 은혜\n2순 1턴 흑룡 무지개\n2턴 이후 수면\n우대 1턴에 수우대\n1~3완 수속성 딜펫 배3 / 펫탑활\n흑룡의 발톱\n검은불꽃 장궁\n마리네아의 거울\n크리스탈(1200P)\n경험치 구슬(2시간)\n얼음성 포인트(1P)",
     "stage": 5,
     "element": "수"
   },
@@ -180,14 +180,14 @@ const BUILT_IN_GUIDES_040=[
     "cat": "레이드",
     "title": "얼음성 헤티아 (7단계)",
     "page": "iceHetia",
-    "summary": "2순 3완 · 수 세팅",
+    "summary": "2순 3완 · 수속성 세팅",
     "icon": "raid",
     "type": "raid",
     "pub": true,
     "blocks": [
       {
         "type": "party",
-        "value": "2순 3완 · 수 세팅"
+        "value": "2순 3완 · 수속성 세팅"
       },
       {
         "type": "order",
@@ -198,7 +198,7 @@ const BUILT_IN_GUIDES_040=[
           },
           {
             "name": "2순",
-            "text": "1턴 헤티아 무지개\n2턴 이후 수면\n우대 1턴에 우 수우대"
+            "text": "1턴 헤티아 무지개\n2턴 이후 수면\n우대 1턴에 수우대"
           },
           {
             "name": "1~3완",
@@ -211,12 +211,11 @@ const BUILT_IN_GUIDES_040=[
         "value": "헤티아의 창\n삼위일체(진)의 심장\n헤티아의 머리장식\n강화석(10%)\n절망의 열쇠\n얼음성 포인트(2P)\n경험치 구슬(2시간)"
       }
     ],
-    "body": "2순 3완 · 수 세팅\n1순 1턴 수우대\n2턴 이후 은혜\n2순 1턴 헤티아 무지개\n2턴 이후 수면\n우대 1턴에 우 수우대\n1~3완 수속성 딜펫 배3 / 펫탑활\n헤티아의 창\n삼위일체(진)의 심장\n헤티아의 머리장식\n강화석(10%)\n절망의 열쇠\n얼음성 포인트(2P)\n경험치 구슬(2시간)",
+    "body": "2순 3완 · 수속성 세팅\n1순 1턴 수우대\n2턴 이후 은혜\n2순 1턴 헤티아 무지개\n2턴 이후 수면\n우대 1턴에 수우대\n1~3완 수속성 딜펫 배3 / 펫탑활\n헤티아의 창\n삼위일체(진)의 심장\n헤티아의 머리장식\n강화석(10%)\n절망의 열쇠\n얼음성 포인트(2P)\n경험치 구슬(2시간)",
     "stage": 7,
     "element": "수"
   }
 ];
-let iceCastleOnly040=false;
 function guidePosts040(){return [...posts,...BUILT_IN_GUIDES_040];}
 
 function iceRaidPage040(){
@@ -238,7 +237,7 @@ function iceRaidPage040(){
     </section>
     <section><h2>획득 가능 보상</h2>${rewards.value.split('\n').map(reward=>turnCard('',reward)).join('')}</section>`;
 }
-guideList=function(){let a=guidePosts040().map((p,i)=>({p,i})).filter(({p})=>p.pub&&(cat==='전체'||p.cat===cat)&&(cat!=='레이드'||!iceCastleOnly040||BUILT_IN_GUIDES_040.includes(p))&&`${p.title} ${p.body||''} ${p.summary||''}`.includes(gq));$('guidelist').innerHTML=a.map(({p,i})=>`<section><button class="tile wide" onclick="${BUILT_IN_GUIDES_040.includes(p)?`go('${p.page}')`:`openScreenOverlay({kind:'post',index:${i}})`}"><div class="post-heading">${ico(p.icon||defaultPostIcon(p.cat))}<div><small>${esc(p.cat)}</small><h2>${esc(p.title)}</h2><small>${esc(p.summary||'')}</small></div></div></button></section>`).join('')||'<section class="empty">등록된 공략이 없습니다.</section>'};
+guideList=function(){let a=guidePosts040().map((p,i)=>({p,i})).filter(({p})=>p.pub&&(cat==='전체'||p.cat===cat)&&(cat!=='레이드'||BUILT_IN_GUIDES_040.includes(p))&&`${p.title} ${p.body||''} ${p.summary||''}`.includes(gq));$('guidelist').innerHTML=a.map(({p,i})=>`<section><button class="tile wide" onclick="${BUILT_IN_GUIDES_040.includes(p)?`go('${p.page}')`:`openScreenOverlay({kind:'post',index:${i}})`}"><div class="post-heading">${ico(p.icon||defaultPostIcon(p.cat))}<div><small>${esc(p.cat)}</small><h2>${esc(p.title)}</h2><small>${esc(p.summary||'')}</small></div></div></button></section>`).join('')||'<section class="empty">등록된 공략이 없습니다.</section>'};
 function assess040(a,b,v){let best=Math.max(a,b),worst=Math.min(a,b);return {best,worst,valid:Number.isInteger(v)&&v>=worst&&v<=best,deficit:best-v}}
 function signed041(v){return (Number(v)>0?'+':'')+Number(v)}
 function stat041(n){return n.includes('공격')?['sword','#F87171']:n.includes('순발')?['speed','#FACC15']:n.includes('방어')?['shield','#60A5FA']:n.includes('체력')?['heart','#4ADE80']:['calc','#EDCB90']}
