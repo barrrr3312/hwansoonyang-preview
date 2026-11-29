@@ -1,0 +1,83 @@
+name: Refresh public pet rankings
+on:
+  schedule:
+    - cron: '0 5,11,17,23 * * *'
+      timezone: Asia/Seoul
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ranking-recurring.yml', 'sync/**']
+permissions:
+  contents: read
+concurrency:
+  group: public-pet-ranking
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.repository == 'barrrr3312/hwansoonyang-preview' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      HWANSOO_COLLECTION_MODE: rankings
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check parser and restore public data
+        run: |
+          npm --prefix sync test
+          git fetch --depth=1 origin refs/heads/ranking-data:refs/remotes/origin/ranking-data
+          source=ranking-data.js
+          if git cat-file -e origin/ranking-data:ranking-live.json; then
+            git show origin/ranking-data:ranking-live.json > "$RUNNER_TEMP/previous.json"
+            source="$RUNNER_TEMP/previous.json"
+          fi
+          mkdir -p "$RUNNER_TEMP/prior"
+          node sync/ranking_publication.js seed "$source" "$RUNNER_TEMP/prior/ranking-state.json"
+      - name: Collect ranking tables at source-allowed intervals
+        continue-on-error: true
+        run: |
+          npm --prefix sync install --no-save --ignore-scripts --no-audit --no-fund puppeteer-core@24.31.0 robots-parser@3.0.1
+          export HWANSOO_BROWSER="$(command -v google-chrome)"
+          test -n "$HWANSOO_BROWSER"
+          node sync/collect_ranking_baseline.js
+      - name: Validate results and keep previous records on failure
+        run: |
+          node -e 'const r=require(process.argv[1]); if(!r.inventoryVerified || !r.results.length || r.error) throw Error(r.error || "No verified ranking rows"); console.log("Verified:",r.results.length,"of",r.discovered,"| errors:",r.errors.length)' "$RUNNER_TEMP/ranking-baseline.json" >> "$GITHUB_STEP_SUMMARY"
+          node sync/build_recurring_ranking.js "$RUNNER_TEMP/prior/ranking-state.json" "$RUNNER_TEMP/ranking-baseline.json" "$RUNNER_TEMP/merged.json"
+          source=ranking-data.js
+          if [ -s "$RUNNER_TEMP/previous.json" ]; then source="$RUNNER_TEMP/previous.json"; fi
+          node sync/ranking_publication.js json "$source" "$RUNNER_TEMP/ranking-live.json" "$RUNNER_TEMP/merged.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-public-rankings
+          path: ${{ runner.temp }}/ranking-live.json
+          retention-days: 3
+          if-no-files-found: error
+  publish:
+    needs: collect
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ranking-data
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-public-rankings
+          path: verified
+      - name: Publish verified ranking data
+        run: |
+          node -e 'const r=require("./verified/ranking-live.json"); if(!Array.isArray(r)||!r.length)process.exit(1)'
+          if cmp -s verified/ranking-live.json ranking-live.json; then exit 0; fi
+          cp verified/ranking-live.json ranking-live.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- ranking-live.json
+          git commit -m "Refresh verified pet ranking data"
+          git push origin HEAD:ranking-data

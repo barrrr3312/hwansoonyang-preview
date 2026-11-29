@@ -1,0 +1,11 @@
+{
+  "name": "hwansoonyang-ranking-sync",
+  "private": true,
+  "version": "0.5.3",
+  "description": "Manual browser-based verification of publicly visible pet ranking tables",
+  "scripts": {
+    "test": "node collect_browser.js --self-test && node collect_pets.js --self-test && node --test collection.test.js",
+    "collect": "node collect_browser.js --pages 1"
+  },
+  "dependencies": { "puppeteer-core": "^24.0.0" }
+}
