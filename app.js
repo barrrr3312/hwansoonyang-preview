@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.addEventListener('popstate',event=>restoreHistoryEntry(event.state));
 });
 
-function render(){document.body.classList.toggle('live',live);$('nav').innerHTML=[['home','⌂ 홈'],['pets','▤ 도감'],['rank','♜ 랭킹'],['calc','▦ 계산기'],['guide','▧ 공략']].map(([p,n])=>btn(n,`go('${p}')`,page===p)).join('');({home,pets,rank,calc,guide,raid:raidPage,iceRaid:()=>iceRaidPage040(),iceUndine:()=>iceRaidPage040(),iceMephino:()=>iceRaidPage040(),iceHetia:()=>iceRaidPage040(),admin,sale,rebirth}[page]||home)()}
+function render(){document.body.classList.toggle('live',live);$('nav').innerHTML=[['home','⌂ 홈'],['pets','▤ 도감'],['rank','♜ 랭킹'],['calc','▦ 계산기'],['guide','▧ 공략']].map(([p,n])=>btn(n,`go('${p}')`,page===p)).join('');({home,pets,rank,calc,guide,raid:raidPage,iceRaid:()=>builtInRaidPage040(),iceUndine:()=>builtInRaidPage040(),iceMephino:()=>builtInRaidPage040(),iceHetia:()=>builtInRaidPage040(),weeklyMekentar:()=>builtInRaidPage040(),weeklyMermaid:()=>builtInRaidPage040(),weeklyMegaKaki:()=>builtInRaidPage040(),admin,sale,rebirth}[page]||home)()}
 function home(){app.innerHTML=`<img class="banner" src="banner.png" alt="환수냥이"><section><h2>모험을 시작하세요</h2><div class="grid">${[['pets','페트 도감'],['rank','명예의 전당'],['rebirth','환포 계산기'],['sale','페트 판매 계산기'],['guide','모험가의 지침서'],['raid','라돈타 실전 공략']].map(([p,n])=>btn(n,`go('${p}')`)).join('')}</div></section><small>도감 ${PETS.length}종</small>`}
 
 const HANGUL_INITIALS='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
