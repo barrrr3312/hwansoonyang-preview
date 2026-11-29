@@ -255,9 +255,11 @@ const ENHANCEMENT_KIND_040 = new Map([
   ['암흑 헤티아의 초신성 갑옷', '방어구'],
   ['암흑 헤티아의 머리장식', '방어구'],
 ]);
-const CHAN_ITEMS_040 = new Set([
-  '암흑 헤티아의 창', '암흑 헤티아의 활',
-  '암흑 헤티아의 초신성 갑옷', '암흑 헤티아의 머리장식',
+const CHAN_STATS_040 = new Map([
+  ['암흑 헤티아의 창','공격력'],
+  ['암흑 헤티아의 활','공격력'],
+  ['암흑 헤티아의 초신성 갑옷','방어력'],
+  ['암흑 헤티아의 머리장식','순발력'],
 ]);
 const ENHANCEMENT_STEPS_040 = {
   무기: [
@@ -272,14 +274,14 @@ const ENHANCEMENT_STEPS_040 = {
 const ENHANCEMENT_STAT_NAMES_040 = new Map([
   ['공격','공격력'], ['방어','방어력'], ['명중률','명중'], ['실드','쉴드'],
 ]);
-let itemEnhancement040=0, itemChan040=0;
+let itemEnhancement040=0, itemChan040=0, itemQuery040='';
 
 function itemEnhancementKind040(item){
   const kind=ENHANCEMENT_KIND_040.get(item.name)??item.category?.trim();
   return Object.hasOwn(ENHANCEMENT_STEPS_040,kind)?kind:null;
 }
 
-function enhancementBonuses040(kind,level,chan){
+function enhancementBonuses040(kind,level,chanStat,chan){
   const bonuses=new Map();
   if(!kind)return bonuses;
   for(const step of ENHANCEMENT_STEPS_040[kind].slice(0,level)){
@@ -287,16 +289,13 @@ function enhancementBonuses040(kind,level,chan){
       bonuses.set(name,(bonuses.get(name)??0)+value);
     }
   }
-  if(chan){
-    const name=kind==='무기'?'공격력':'방어력';
-    bonuses.set(name,(bonuses.get(name)??0)+chan*5);
-  }
+  if(chanStat&&chan)bonuses.set(chanStat,(bonuses.get(chanStat)??0)+chan*5);
   return bonuses;
 }
 
 function enhancedOptions040(item){
   const bonuses=enhancementBonuses040(itemEnhancementKind040(item),itemEnhancement040,
-    CHAN_ITEMS_040.has(item.name)?itemChan040:0);
+    CHAN_STATS_040.get(item.name),itemChan040);
   const options=item.options.map(option=>{
     const name=ENHANCEMENT_STAT_NAMES_040.get(option.name.trim())??option.name.trim();
     const bonus=bonuses.get(name)??0;
@@ -314,7 +313,7 @@ function itemEnhancementControls040(item,options){
   const bonuses=options.filter(option=>option.bonus).map(option=>esc(option.name)+' '+signed041(option.bonus));
   return `<section><div class="assess-inputs">
   <label>일반 강화<select aria-label="일반 강화" onchange="itemEnhancement040=Number(this.value);assessor040('일반 강화')">${stages(10,itemEnhancement040,'강')}</select></label>
-  ${CHAN_ITEMS_040.has(item.name)?`<label>찬작<select aria-label="찬작" onchange="itemChan040=Number(this.value);assessor040('찬작')">${stages(3,itemChan040,'찬')}</select></label>`:''}
+  ${CHAN_STATS_040.has(item.name)?`<label>찬작<select aria-label="찬작" onchange="itemChan040=Number(this.value);assessor040('찬작')">${stages(3,itemChan040,'찬')}</select></label>`:''}
   </div>${bonuses.length?`<small>강화 증가량 · ${bonuses.join(' / ')}</small>`:''}</section>`;
 }
 function itemSelect040(i){
@@ -322,7 +321,7 @@ function itemSelect040(i){
   itemValues={};
   itemEnhancement040=0;
   itemChan040=0;
-  assessor040();
+  renderItem040();
 }
 const ASSESS_SCOPE_056='종합 딸 수는 공격력 + 방어력 + 순발력만 합산합니다.';
 function itemRows040(item){
@@ -348,12 +347,14 @@ function itemTotal040(rows){
 function formatDeficit040(deficit,label=''){return label+(deficit?deficit+'딸':'맥옵');}
 function itemName040(p){return esc(p.name)+(p.alias?' ('+esc(p.alias)+')':'');}
 const itemCollator040=new Intl.Collator('ko-KR');
-function itemOptions040(query='',selected=-1){
-  return items040.map((item,index)=>({item,index}))
+function refreshItemOptions040(){
+  const query=itemQuery040.trim();
+  const matches=items040.map((item,index)=>({item,index}))
     .filter(({item})=>`${item.name} ${item.alias??''}`.includes(query))
-    .sort((a,b)=>itemCollator040.compare(a.item.name,b.item.name))
-    .map(({item,index})=>`<option value="${index}" ${index===selected?'selected':''}>${itemName040(item)}</option>`)
-    .join('');
+    .sort((a,b)=>itemCollator040.compare(a.item.name,b.item.name));
+  const selected=matches.some(({index})=>index===itemIndex);
+  $('itemSelect040').innerHTML=(selected?'':`<option value="" disabled selected>${matches.length?'아이템 선택':'검색 결과 없음'}</option>`)
+    +matches.map(({item,index})=>`<option value="${index}" ${index===itemIndex?'selected':''}>${itemName040(item)}</option>`).join('');
 }
 function itemControl040(o,i){
   const min=Math.min(o.a,o.b),max=Math.max(o.a,o.b),fixed=min===max;
@@ -368,23 +369,36 @@ function itemControl040(o,i){
   return `<select ${fixed?'disabled':''} ${attributes}>${fixed?'':'<option value="">값 선택</option>'}${options.join('')}</select>`;
 }
 function assessor040(focusLabel){
-  const p=items040[itemIndex];
-  const options=p?enhancedOptions040(p):[];
   app.innerHTML=`<div class="assessor041"><h1>${ico('search')} 아이템 옵션 감정기</h1><section>
-  <label>아이템 선택<input placeholder="아이템 이름 또는 약칭 검색" oninput="filterItems040(this.value)"></label>
-  <select id="itemSelect040" aria-label="감정할 아이템" onchange="itemSelect040(Number(this.value))">${itemOptions040('',itemIndex)}</select>
-  ${p?`<div class="post-heading"><span class="assess-icon">${ico('raid')}</span><div><strong>${itemName040(p)}</strong>
-  ${p.category?`<div><small>${esc(p.category)}</small></div>`:''}${p.special?`<div class="muted">특수 옵션 ${esc(p.special)}</div>`:''}
-  ${options.map(o=>`<div class="muted">${esc(o.name)} ${signed041(Math.min(o.a,o.b))}${o.a===o.b?'':' ~ '+signed041(Math.max(o.a,o.b))}</div>`).join('')}</div></div>`:''}</section>
-  ${p?`${itemEnhancementControls040(p,options)}<section>${itemEnhancement040||itemChan040?'<small>강화가 반영된 게임 내 능력치를 선택하세요.</small>':''}<div class="assess-inputs">${options.map((o,i)=>{
-    const [ic,c]=stat041(o.name);
-    return `<label><strong style="color:${c}">${ico(ic)} ${esc(o.name)}</strong>${itemControl040(o,i)}<small>맥옵: ${signed041(Math.max(o.a,o.b))}</small></label>`;
-  }).join('')}</div></section><div id="result040"></div><div class="grid"><button onclick="preset041(false)">최하옵 테스트</button><button onclick="preset041(true)">맥옵 테스트</button></div>`:'<section>등록된 아이템 없음</section>'}</div>`;
-  if(p)result040();
+    <label>아이템 선택<input placeholder="아이템 이름 또는 약칭 검색" value="${esc(itemQuery040)}" oninput="if(!event.isComposing)filterItems040(this.value)" oncompositionend="filterItems040(this.value)"></label>
+    <select id="itemSelect040" aria-label="감정할 아이템" onchange="itemSelect040(Number(this.value))"></select>
+    <div id="itemSummary040"></div>
+  </section><div id="itemDetails040"></div></div>`;
+  refreshItemOptions040();
+  renderItem040();
   if(focusLabel)app.querySelector(`select[aria-label="${focusLabel}"]`)?.focus({preventScroll:true});
 }
+function renderItem040(){
+  const p=items040[itemIndex];
+  const options=p?enhancedOptions040(p):[];
+  $('itemSummary040').innerHTML=`${p?`<div class="post-heading"><span class="assess-icon">${ico('raid')}</span><div><strong>${itemName040(p)}</strong>
+  ${p.category?`<div><small>${esc(p.category)}</small></div>`:''}${p.special?`<div class="muted">특수 옵션 ${esc(p.special)}</div>`:''}
+  ${options.map(o=>`<div class="muted">${esc(o.name)} ${signed041(Math.min(o.a,o.b))}${o.a===o.b?'':' ~ '+signed041(Math.max(o.a,o.b))}</div>`).join('')}</div></div>`:''}`;
+  $('itemDetails040').innerHTML=`${p?`${itemEnhancementControls040(p,options)}<section>${itemEnhancement040||itemChan040?'<small>강화가 반영된 게임 내 능력치를 선택하세요.</small>':''}<div class="assess-inputs">${options.map((o,i)=>{
+    const [ic,c]=stat041(o.name);
+    return `<label><strong style="color:${c}">${ico(ic)} ${esc(o.name)}</strong>${itemControl040(o,i)}<small>맥옵: ${signed041(Math.max(o.a,o.b))}</small></label>`;
+  }).join('')}</div></section><div id="result040"></div><div class="grid"><button onclick="preset041(false)">최하옵 테스트</button><button onclick="preset041(true)">맥옵 테스트</button></div>`:'<section>등록된 아이템 없음</section>'}`;
+  if(p)result040();
+}
 function preset041(best){items040[itemIndex].options.forEach((o,i)=>itemValues[i]=String((best?Math.max:Math.min)(o.a,o.b)));assessor040()}
-function filterItems040(q){$('itemSelect040').innerHTML='<option value="" disabled selected>아이템 선택</option>'+itemOptions040(q)}
+function filterItems040(q){
+  itemQuery040=q;
+  const query=q.trim();
+  const exact=query?items040.map((item,index)=>({item,index}))
+    .filter(({item})=>item.name===query||item.alias===query):[];
+  if(exact.length===1&&exact[0].index!==itemIndex)itemSelect040(exact[0].index);
+  refreshItemOptions040();
+}
 function max040(){items040[itemIndex].options.forEach((o,i)=>itemValues[i]=String(Math.max(o.a,o.b)));assessor040()}
 function result040(){
   const p=items040[itemIndex],rows=itemRows040(p),total=itemTotal040(rows);
