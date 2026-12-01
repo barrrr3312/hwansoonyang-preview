@@ -59,6 +59,7 @@ function restoreScreen(next,scroll=0){
   scrollTo(0,scroll);
   const overlay=next.overlay;
   if(overlay?.kind==='post'&&posts[overlay.index]?.pub)activeScreenDialog=show040(posts[overlay.index]);
+  if(overlay?.kind==='builtinPost')activeScreenDialog=showBuiltInPost040(overlay.id);
   if(overlay?.kind==='notice')activeScreenDialog=modal(overlay.message);
   if(overlay?.kind==='preview'&&draft040)activeScreenDialog=show040(draft040,true);
   activeScreenDialog?.addEventListener('cancel',event=>{

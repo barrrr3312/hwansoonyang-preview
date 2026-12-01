@@ -56,7 +56,11 @@ function blocks040(){$('blocks040').innerHTML=draft040.blocks.map((b,i)=>`<secti
 function move040(i,d){let a=draft040.blocks,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];blocks040()}function safeImage040(v){return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:''}function image040(el,i){let f=el.files[0],b=draft040.blocks[i];if(!f)return;if(f.size>700000||!['image/png','image/jpeg','image/webp'].includes(f.type))return toast('PNG/JPG/WebP 700KB 이하만 가능');let r=new FileReader();r.onload=()=>{b.value=r.result;if($('blocks040'))blocks040()};r.readAsDataURL(f)}
 function edit040(i){editing=i;let p=posts[i];draft040={...fresh040(),...clone040(p),blocks:p.blocks?clone040(p.blocks):[{type:'text',value:p.body||''}]};editor040()}function delete040(i){if(!confirm('삭제할까요?'))return;let a=posts.filter((_,j)=>j!==i);if(persist040('posts',a)){posts=a;new040()}}
 function savePost040(pub){let p=clone040(draft040);p.title=p.title.trim();p.pub=pub;p.body=p.blocks.map(b=>Array.isArray(b.value)?b.value.map(x=>x.name+' '+x.text).join('\n'):b.type==='image'?'':b.value).join('\n');if(!p.title||pub&&!p.body.trim()&&!p.blocks.some(b=>b.type==='image'&&b.value))return toast('제목과 내용을 확인하세요');let a=posts.slice();if(editing<0)a.unshift(p);else a[editing]=p;if(persist040('posts',a)){posts=a;new040();toast('로컬 저장 완료')}}
-function content040(p){return (p.blocks||[{type:'text',value:p.body||''}]).map(b=>{let v=b.value;if(Array.isArray(v)){let rows=v.filter(x=>x.text&&(b.type!=='roles'||guideRole==='전체'||guideRole===x.name));return `<section><h3>${esc(blockLabels[b.type])}</h3>${b.type==='roles'?`<div class="roles cms-roles">${['전체',...v.map(x=>x.name)].map(n=>btn(esc(n),`guideRole=${JSON.stringify(n)};refreshContent040()`,guideRole===n)).join('')}</div>`:''}${rows.map(x=>`<div class="turn"><strong>${esc(x.name)}</strong><div class="cms-text">${esc(x.text)}</div></div>`).join('')}</section>`}if(!v)return '';let body=b.type==='image'?`<img class="cms-image" src="${esc(safeImage040(v))}">`:b.type==='table'?`<div class="cms-table"><table>${v.split('\n').map(r=>`<tr>${r.split('|').map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`:b.type==='checklist'||b.type==='order'?`<${b.type==='order'?'ol':'ul'}>${v.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</${b.type==='order'?'ol':'ul'}>`:b.type==='link'&&/^https?:\/\/[^\s]+$/.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:`<div class="cms-text">${esc(v)}</div>`;return `<section><h3>${esc(blockLabels[b.type])}</h3>${body}</section>`}).join('')}
+function content040(p){return (p.blocks||[{type:'text',value:p.body||''}]).map(b=>{let v=b.value;if(Array.isArray(v)){let rows=v.filter(x=>x.text&&(b.type!=='roles'||guideRole==='전체'||guideRole===x.name));return `<section><h3>${esc(blockLabels[b.type])}</h3>${b.type==='roles'?`<div class="roles cms-roles">${['전체',...v.map(x=>x.name)].map(n=>btn(esc(n),`guideRole=${JSON.stringify(n)};refreshContent040()`,guideRole===n)).join('')}</div>`:''}${rows.map(x=>`<div class="turn"><strong>${esc(x.name)}</strong><div class="cms-text">${esc(x.text)}</div></div>`).join('')}</section>`}if(!v)return '';if(b.type==='site-image'){
+  if(!/^guides\/[a-z0-9-]+\.webp$/.test(v))return '';
+  const src=esc(v);
+  return `<section><a href="${src}" target="_blank" rel="noopener"><img class="cms-image" src="${src}" width="1080" height="4314" style="height:auto;max-height:none" alt="${esc(b.alt||p.title)}"></a></section>`;
+}let body=b.type==='image'?`<img class="cms-image" src="${esc(safeImage040(v))}">`:b.type==='table'?`<div class="cms-table"><table>${v.split('\n').map(r=>`<tr>${r.split('|').map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`:b.type==='checklist'||b.type==='order'?`<${b.type==='order'?'ol':'ul'}>${v.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</${b.type==='order'?'ol':'ul'}>`:b.type==='link'&&/^https?:\/\/[^\s]+$/.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:`<div class="cms-text">${esc(v)}</div>`;return `<section><h3>${esc(blockLabels[b.type])}</h3>${body}</section>`}).join('')}
 let viewed040=null;function refreshContent040(){if($('content040'))$('content040').innerHTML=content040(viewed040)}function show040(p,preview=false){viewed040=p;guideRole='전체';let d=document.createElement('dialog');d.className='cms-dialog';d.innerHTML=`<div class="line"><small>${preview?'미리보기':esc(p.cat)}</small><button onclick="closeScreenDialog(this.closest('dialog'))">닫기</button></div><h1>${ico(p.icon||defaultPostIcon(p.cat))} ${esc(p.title)}</h1><p>${esc(p.summary||'')}</p><div id="content040"></div>`;document.body.append(d);refreshContent040();d.addEventListener('close',()=>d.remove());d.showModal();return d}function preview040(){openScreenOverlay({kind:'preview'})}
 const BUILT_IN_GUIDES_040=[
   {
@@ -339,10 +343,39 @@ const BUILT_IN_GUIDES_040=[
       }
     ],
     "body": "2순 3완 · 수속성 세팅\n순케 필수 준비물 고등정화의정령 Lv2\n1순\n1턴부터 은혜(무한은혜)\n2순\n1턴부터 수우대(무한우대)\n전체 혼란 시 고등정화의정령 사용\n1~3완\n수속성 딜펫 배3 / 펫탑활\n기계 파편(A)\n기계 파편(B)\n기계 파편(C)\n기계 코어 모듈\n강화석(+10%)\n크리스탈(1000P)\n경험치 구슬(2시간)\n경험치 구슬(1시간)"
+  },
+  {
+    "id": "abu-water",
+    "cat": "기타 TIP",
+    "title": "아부의 물 구매 가이드",
+    "summary": "노르노르의 4컷 공략 · 아부의 동굴 7층에서 개당 100스톤",
+    "icon": "guide",
+    "type": "general",
+    "pub": true,
+    "blocks": [
+      {
+        "type": "site-image",
+        "value": "guides/abu-water-comic.webp",
+        "alt": "환수냥이 노르노르가 실제 게임 화면으로 안내하는 아부의 물 구매 4컷 만화"
+      },
+      {
+        "type": "order",
+        "value": "위치이동에서 사냥터 이동을 선택하고 아부의 동굴로 이동하세요.\n1층에 도착하면 오른쪽 위 미니맵의 월드맵을 누르세요.\n검색에서 다음 층으로 이동하는 것을 7층까지 반복하세요.\n7층의 아부샘의 수인에게 말을 걸고 아부의 물을 개당 100스톤에 구매하세요."
+      }
+    ]
   }
 ];
 let raidGuideGroup040='얼음성';
 function guidePosts040(){return [...posts,...BUILT_IN_GUIDES_040];}
+function showBuiltInPost040(id){
+  const guide=BUILT_IN_GUIDES_040.find(entry=>entry.id===id&&entry.pub&&!entry.page);
+  return guide?show040(guide):null;
+}
+function guideOpenAction040(post,index){
+  if(!BUILT_IN_GUIDES_040.includes(post))return `openScreenOverlay({kind:'post',index:${index}})`;
+  if(post.page)return `go(${JSON.stringify(post.page)})`;
+  return `openScreenOverlay({kind:'builtinPost',id:${JSON.stringify(post.id)}})`;
+}
 
 function builtInRaidPage040(){
   const guide=BUILT_IN_GUIDES_040.find(entry=>entry.page===page);
@@ -363,7 +396,7 @@ function builtInRaidPage040(){
     </section>
     <section><h2>획득 가능 보상</h2>${rewards.value.split('\n').map(reward=>turnCard('',reward)).join('')}</section>`;
 }
-guideList=function(){let a=guidePosts040().map((p,i)=>({p,i})).filter(({p})=>p.pub&&(cat==='전체'||p.cat===cat)&&(cat!=='레이드'||(BUILT_IN_GUIDES_040.includes(p)&&(p.raidGroup??'얼음성')===raidGuideGroup040))&&`${p.title} ${p.body||''} ${p.summary||''}`.includes(gq));$('guidelist').innerHTML=a.map(({p,i})=>`<section><button class="tile wide" onclick="${BUILT_IN_GUIDES_040.includes(p)?`go('${p.page}')`:`openScreenOverlay({kind:'post',index:${i}})`}"><div class="post-heading">${ico(p.icon||defaultPostIcon(p.cat))}<div><small>${esc(p.cat)}</small><h2>${esc(p.title)}</h2><small>${esc(p.summary||'')}</small></div></div></button></section>`).join('')||'<section class="empty">등록된 공략이 없습니다.</section>'};
+guideList=function(){let a=guidePosts040().map((p,i)=>({p,i})).filter(({p})=>p.pub&&(cat==='전체'||p.cat===cat)&&(cat!=='레이드'||(BUILT_IN_GUIDES_040.includes(p)&&(p.raidGroup??'얼음성')===raidGuideGroup040))&&`${p.title} ${p.body||''} ${p.summary||''}`.includes(gq));$('guidelist').innerHTML=a.map(({p,i})=>`<section><button class="tile wide" onclick="${esc(guideOpenAction040(p,i))}"><div class="post-heading">${ico(p.icon||defaultPostIcon(p.cat))}<div><small>${esc(p.cat)}</small><h2>${esc(p.title)}</h2><small>${esc(p.summary||'')}</small></div></div></button></section>`).join('')||'<section class="empty">등록된 공략이 없습니다.</section>'};
 function assess040(a,b,v){let best=Math.max(a,b),worst=Math.min(a,b);return {best,worst,valid:Number.isInteger(v)&&v>=worst&&v<=best,deficit:best-v}}
 function signed041(v){return (Number(v)>0?'+':'')+Number(v)}
 function stat041(n){return n.includes('공격')?['sword','#F87171']:n.includes('순발')?['speed','#FACC15']:n.includes('방어')?['shield','#60A5FA']:n.includes('체력')?['heart','#4ADE80']:['calc','#EDCB90']}
