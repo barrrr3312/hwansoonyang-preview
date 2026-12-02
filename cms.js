@@ -59,7 +59,7 @@ function savePost040(pub){let p=clone040(draft040);p.title=p.title.trim();p.pub=
 function content040(p){return (p.blocks||[{type:'text',value:p.body||''}]).map(b=>{let v=b.value;if(Array.isArray(v)){let rows=v.filter(x=>x.text&&(b.type!=='roles'||guideRole==='전체'||guideRole===x.name));return `<section><h3>${esc(blockLabels[b.type])}</h3>${b.type==='roles'?`<div class="roles cms-roles">${['전체',...v.map(x=>x.name)].map(n=>btn(esc(n),`guideRole=${JSON.stringify(n)};refreshContent040()`,guideRole===n)).join('')}</div>`:''}${rows.map(x=>`<div class="turn"><strong>${esc(x.name)}</strong><div class="cms-text">${esc(x.text)}</div></div>`).join('')}</section>`}if(!v)return '';if(b.type==='site-image'){
   if(!/^guides\/[a-z0-9-]+\.webp$/.test(v))return '';
   const src=esc(v);
-  return `<section><a href="${src}" target="_blank" rel="noopener"><img class="cms-image" src="${src}" width="1080" height="4314" style="height:auto;max-height:none" alt="${esc(b.alt||p.title)}"></a></section>`;
+  return `<section><a href="${src}" target="_blank" rel="noopener"><img class="cms-image" src="${src}" width="${Number(b.width)}" height="${Number(b.height)}" style="height:auto;max-height:none" alt="${esc(b.alt||p.title)}"></a></section>`;
 }let body=b.type==='image'?`<img class="cms-image" src="${esc(safeImage040(v))}">`:b.type==='table'?`<div class="cms-table"><table>${v.split('\n').map(r=>`<tr>${r.split('|').map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`:b.type==='checklist'||b.type==='order'?`<${b.type==='order'?'ol':'ul'}>${v.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</${b.type==='order'?'ol':'ul'}>`:b.type==='link'&&/^https?:\/\/[^\s]+$/.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:`<div class="cms-text">${esc(v)}</div>`;return `<section><h3>${esc(blockLabels[b.type])}</h3>${body}</section>`}).join('')}
 let viewed040=null;function refreshContent040(){if($('content040'))$('content040').innerHTML=content040(viewed040)}function show040(p,preview=false){viewed040=p;guideRole='전체';let d=document.createElement('dialog');d.className='cms-dialog';d.innerHTML=`<div class="line"><small>${preview?'미리보기':esc(p.cat)}</small><button onclick="closeScreenDialog(this.closest('dialog'))">닫기</button></div><h1>${ico(p.icon||defaultPostIcon(p.cat))} ${esc(p.title)}</h1><p>${esc(p.summary||'')}</p><div id="content040"></div>`;document.body.append(d);refreshContent040();d.addEventListener('close',()=>d.remove());d.showModal();return d}function preview040(){openScreenOverlay({kind:'preview'})}
 const BUILT_IN_GUIDES_040=[
@@ -357,11 +357,35 @@ const BUILT_IN_GUIDES_040=[
       {
         "type": "site-image",
         "value": "guides/abu-water-comic.webp",
+        "width": 1080,
+        "height": 4314,
         "alt": "환수냥이 노르노르가 실제 게임 화면으로 안내하는 아부의 물 구매 4컷 만화"
       },
       {
         "type": "order",
         "value": "위치이동에서 사냥터 이동을 선택하고 아부의 동굴로 이동하세요.\n1층에 도착하면 오른쪽 위 미니맵의 월드맵을 누르세요.\n검색에서 다음 층으로 이동하는 것을 7층까지 반복하세요.\n7층의 아부샘의 수인에게 말을 걸고 아부의 물을 개당 100스톤에 구매하세요."
+      }
+    ]
+  },
+  {
+    "id": "guardian-charm-energy10",
+    "cat": "기타 TIP",
+    "title": "기력10 수호부적 만들기",
+    "summary": "노르노르의 4컷 공략 · 벨의 부적1과 기력 회복약 합성",
+    "icon": "guide",
+    "type": "general",
+    "pub": true,
+    "blocks": [
+      {
+        "type": "site-image",
+        "value": "guides/guardian-charm-energy10.webp",
+        "width": 1055,
+        "height": 1491,
+        "alt": "환수냥이의 기력10 수호부적 제작 4컷 공략"
+      },
+      {
+        "type": "order",
+        "value": "스톤 상점의 상점 탭에서 벨의 부적1을 50,000스톤에 구매하세요.\n마을 약사에게 기력 회복약을 100스톤에 구매하세요.\n가공 스킬을 배운 페트를 준비하고, 가방의 합성 탭에서 두 재료를 넣어 가공하세요.\n합성이 끝나면 기력10 수호부적이 완성됩니다."
       }
     ]
   }
