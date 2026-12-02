@@ -262,7 +262,7 @@ const BUILT_IN_GUIDES_040=[
     "cat": "레이드",
     "title": "인어 (은신처2)",
     "page": "weeklyMermaid",
-    "damageOrder": "지인어(1턴에만) > 화인어 > 풍인어 > 후바티",
+    "damageOrder": "지인어(1턴에만)>화인어>풍인어>후바티",
     "raidGroup": "주간레이드",
     "element": "수",
     "summary": "2순 3완 · 수속성 세팅",
@@ -395,7 +395,7 @@ function builtInRaidPage040(){
         return turnCard('',line,/^(우대|※|상태이상|전체 혼란)/.test(line));
       }).join('')).join('')}
     </section>
-    ${guide.damageOrder?`<section><h2>딜 순서</h2>${turnCard('',guide.damageOrder)}</section>`:''}
+    ${guide.damageOrder?raidDamageOrder(guide.damageOrder):''}
     <section><h2>획득 가능 보상</h2>${rewards.value.split('\n').map(reward=>turnCard('',reward)).join('')}</section>`;
 }
 guideList=function(){let a=guidePosts040().map((p,i)=>({p,i})).filter(({p})=>p.pub&&(cat==='전체'||p.cat===cat)&&(cat!=='레이드'||(BUILT_IN_GUIDES_040.includes(p)&&(p.raidGroup??'얼음성')===raidGuideGroup040))&&`${p.title} ${p.body||''} ${p.summary||''}`.includes(gq));$('guidelist').innerHTML=a.map(({p,i})=>`<section><button class="tile wide" onclick="${esc(guideOpenAction040(p,i))}"><div class="post-heading">${ico(p.icon||defaultPostIcon(p.cat))}<div><small>${esc(p.cat)}</small><h2>${esc(p.title)}</h2><small>${esc(p.summary||'')}</small></div></div></button></section>`).join('')||'<section class="empty">등록된 공략이 없습니다.</section>'};
