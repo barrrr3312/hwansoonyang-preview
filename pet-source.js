@@ -13,6 +13,12 @@ const petDisplayNames_050=new Map([['743','메가 카키'],['837','메가 카키
 
 function canonicalPetId_050(id){return petAliases_050.get(id)??id}
 
+// Manual estimates are displayed in the catalogue without official source IDs.
+const manualPets_050=new Set([
+  ['랑쿠쿠',9,8,5,53,2.000,1.829,1.158,10.947,4.987,0,0,6,4,'','',''],
+]);
+PETS.push(...manualPets_050);
+
 const cataloguePets_050=PETS.filter(pet=>{
   const id=normalizeSourceId(petSources_050.get(pet)?.sourceId);
   const displayName=petDisplayNames_050.get(id);
