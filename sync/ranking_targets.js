@@ -29,11 +29,25 @@ function storedRankingTargets(previous){
   if(!targets.size)throw Error('Missing ranking targets');
   return targets;
 }
+function refreshRankingTargets(previous,inventory){
+  const targets=storedRankingTargets(previous);
+  // Preserve older omissions and retain new targets even before their first ranking succeeds.
+  const cutoff=previous.rankingCutoff??Math.max(...[...targets.keys()].map(url=>Number(sourceId(url))));
+  if(!Number.isSafeInteger(cutoff)||cutoff<1)throw Error('Invalid ranking ID cutoff');
+  for(const [url,name] of inventory){
+    if(Number(sourceId(url))>cutoff&&!targets.has(url))targets.set(url,name);
+  }
+  return {targets,cutoff};
+}
 async function readPatchIndex(page,permit){
   const url=BOARD+'?bo_table=patchnote';
   permit(url);
   const res=await page.goto(url,{waitUntil:'domcontentloaded'});
-  if(!res?.ok()||res.url()!==url||page.url()!==url)throw Error('Official patch index not accessible: '+res?.status());
+  if(!res?.ok()||res.url()!==url||page.url()!==url){
+    const error=Error('Official patch index not accessible: '+res?.status());
+    error.stopCollection=[401,403,429].includes(res?.status());
+    throw error;
+  }
   return latestPatchId(await page.evaluate(()=>Array.from(document.querySelectorAll('a[href]'),a=>a.href)));
 }
-module.exports={latestPatchId,shouldScanCatalogue,storedRankingTargets,readPatchIndex};
+module.exports={latestPatchId,shouldScanCatalogue,storedRankingTargets,refreshRankingTargets,readPatchIndex};

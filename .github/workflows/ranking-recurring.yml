@@ -36,7 +36,12 @@ jobs:
             source="$RUNNER_TEMP/previous.json"
           fi
           mkdir -p "$RUNNER_TEMP/prior"
-          node sync/ranking_publication.js seed "$source" "$RUNNER_TEMP/prior/ranking-state.json"
+          targets=()
+          if git cat-file -e origin/ranking-data:ranking-targets.json; then
+            git show origin/ranking-data:ranking-targets.json > "$RUNNER_TEMP/prior/targets.json"
+            targets=("$RUNNER_TEMP/prior/targets.json")
+          fi
+          node sync/ranking_publication.js seed "$source" "$RUNNER_TEMP/prior/ranking-state.json" "${targets[@]}"
       - name: Collect ranking tables at source-allowed intervals
         continue-on-error: true
         run: |
@@ -50,11 +55,13 @@ jobs:
           node sync/build_recurring_ranking.js "$RUNNER_TEMP/prior/ranking-state.json" "$RUNNER_TEMP/ranking-baseline.json" "$RUNNER_TEMP/merged.json"
           source=ranking-data.js
           if [ -s "$RUNNER_TEMP/previous.json" ]; then source="$RUNNER_TEMP/previous.json"; fi
-          node sync/ranking_publication.js json "$source" "$RUNNER_TEMP/ranking-live.json" "$RUNNER_TEMP/merged.json"
+          mkdir -p "$RUNNER_TEMP/verified"
+          node sync/ranking_publication.js json "$source" "$RUNNER_TEMP/verified/ranking-live.json" "$RUNNER_TEMP/merged.json"
+          node sync/ranking_publication.js targets "$RUNNER_TEMP/merged.json" "$RUNNER_TEMP/verified/ranking-targets.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: verified-public-rankings
-          path: ${{ runner.temp }}/ranking-live.json
+          path: ${{ runner.temp }}/verified/
           retention-days: 3
           if-no-files-found: error
   publish:
@@ -74,10 +81,10 @@ jobs:
       - name: Publish verified ranking data
         run: |
           node -e 'const r=require("./verified/ranking-live.json"); if(!Array.isArray(r)||!r.length)process.exit(1)'
-          if cmp -s verified/ranking-live.json ranking-live.json; then exit 0; fi
-          cp verified/ranking-live.json ranking-live.json
+          cp verified/ranking-live.json verified/ranking-targets.json .
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- ranking-live.json
+          git add -- ranking-live.json ranking-targets.json
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "Refresh verified pet ranking data"
           git push origin HEAD:ranking-data

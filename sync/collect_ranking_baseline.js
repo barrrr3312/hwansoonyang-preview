@@ -2,7 +2,7 @@
 
 const path = require('node:path');
 const {ORIGIN, BOARD, discover, openDetail, atomicJson, sourceId, wait} = require('./collection-common');
-const {shouldScanCatalogue,storedRankingTargets,readPatchIndex}=require('./ranking_targets');
+const {shouldScanCatalogue,storedRankingTargets,refreshRankingTargets,readPatchIndex}=require('./ranking_targets');
 const {browserDetail, petRecord} = require('./collect_pets');
 const {payload, parsePayload, parsePetStats} = require('./collect_browser');
 
@@ -83,10 +83,33 @@ async function main() {
       for(const file of prior.files)for(const row of read('catalogue/'+file))known.add(row.sourceId);
       if(known.size!==prior.list.discovered)throw Error('Incomplete catalogue ID baseline');
     }
-    const patchId=catalogueOnly?await readPatchIndex(page,permit):undefined;
-    report.catalogueScanned=!recurring||(catalogueOnly&&shouldScanCatalogue(state.patchId,patchId));
+    let patchId;
+    let scan=false;
+    try{
+      if(recurring){
+        patchId=await readPatchIndex(page,permit);
+        scan=shouldScanCatalogue(state.patchId,patchId);
+      }
+    }catch(error){
+      if(!rankingOnly||error.stopCollection)throw error;
+      console.warn('Patch index check failed:',error.message);
+    }
+    report.catalogueScanned=!recurring||(catalogueOnly&&scan);
     let targets;
-    if(report.catalogueScanned){
+    if(rankingOnly){
+      targets=storedRankingTargets(state);
+      if(scan){
+        await wait(policy.interval);
+        const inventory=await discover(page,{pages:60,delay:policy.interval,beforeListing:permit});
+        if(inventory.end==='access-denied')throw Error('Official listing access denied');
+        if(inventory.end==='last-page'&&!inventory.errors.length){
+          const refreshed=refreshRankingTargets(state,inventory.found);
+          targets=refreshed.targets;
+          report.rankingCutoff=refreshed.cutoff;
+          report.patchId=patchId;
+        }else console.warn('Patch inventory was incomplete. Retrying the scan next run.');
+      }
+    }else if(report.catalogueScanned){
       if(recurring)await wait(policy.interval);
       const inventory=await discover(page,{pages:60,delay:policy.interval,beforeListing:permit});
       if(inventory.end!=='last-page'||inventory.errors.length)throw Error('Incomplete official listing');
@@ -98,7 +121,7 @@ async function main() {
     }
     const previousCandidates=new Map((state?.newPets||[]).map(p=>[p.sourceId,p]));
     report.inventoryVerified=true;
-    report.patchId=patchId;
+    if(!rankingOnly)report.patchId=patchId;
     report.discovered=targets.size;
     report.rankingTargets=[...targets].map(([url,name])=>({sourceId:sourceId(url),url,name}));
     report.newPets=(rankingOnly?[]:report.rankingTargets.filter(x=>!known.has(x.sourceId))).map(x=>({...previousCandidates.get(x.sourceId),...x}));

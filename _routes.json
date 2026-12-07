@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/api/catalogue", "/api/catalogue-review", "/api/catalogue-login"],
+  "exclude": []
+}

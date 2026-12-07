@@ -25,6 +25,7 @@ function build(previous, report, at){
   }
   const rows=Object.values(merged).filter(x=>x.lastSuccessAt);
   return {results:rows,catalogueIds:previous.catalogueIds||Object.keys(lastGood),patchId:report.patchId??previous.patchId,rankingTargets:report.rankingTargets??previous.rankingTargets,createdAt:at,complete:report.complete===true&&!report.error&&!report.errors.length,
+    rankingCutoff:report.rankingCutoff??previous.rankingCutoff,
     discovered:report.discovered,retained:rows.filter(x=>x.attemptedAt!==at||x.lastAttempt!=='verified').length,
     failures:report.errors.length,sourceError:report.error||null,newPets:report.newPets||[]};
 }
