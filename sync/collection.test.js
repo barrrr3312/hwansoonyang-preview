@@ -84,3 +84,24 @@ test('collectors keep same-name source IDs and preserve other runs', t => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(completeRanks,'rankings_001.json'),'utf8')).length,2);
 });
 
+
+test('ranking refresh adds newly approved IDs without replacing newer published rows', t => {
+  const {seed, exportRankings}=require('./ranking_publication');
+  const {storedRankingTargets}=require('./ranking_targets');
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'hwansoonyang-ranking-'));
+  t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+  const live=path.join(temp,'live.json');
+  const approved=path.join(temp,'ranking-data.js');
+  const old={name:'기존 페트',sourceId:'1',url:detail('1'),checkedAt:'2026-11-29',entries:[]};
+  const latest={...old,checkedAt:'2026-11-30',entries:[['랭커',150,375,257,224,1773]]};
+  const added={...old,name:'신규 페트',sourceId:'2',url:detail('2')};
+  fs.writeFileSync(live,JSON.stringify([latest]));
+  fs.writeFileSync(approved,'const OFFICIAL_RANK_SEED_051='+JSON.stringify([old,added])+';');
+
+  const state=seed(live,approved);
+  assert.deepEqual([...storedRankingTargets(state).keys()],[latest.url,added.url]);
+  assert.deepEqual(state.results[0].entries,latest.entries);
+  state.results[1]={...state.results[1],checkedAt:'2026-12-01',entries:latest.entries,status:'ranked'};
+  const published=JSON.parse(exportRankings(state,live,approved).slice('const OFFICIAL_RANK_SEED_051='.length,-2));
+  assert.deepEqual(published,[latest,{...added,checkedAt:'2026-12-01',entries:latest.entries}]);
+});

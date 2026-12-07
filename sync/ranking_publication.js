@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs');
+const path=require('node:path');
 const {detailUrl,sourceId,atomicJson}=require('./collection-common');
 
 function publicRows(file){
@@ -18,15 +19,25 @@ function publicRows(file){
   return byId;
 }
 
-function seed(file){
-  const rows=publicRows(file);
+function publicationRows(file,approvedFile){
+  const current=publicRows(file);
+  if(approvedFile&&approvedFile!==file){
+    for(const [id,row] of publicRows(approvedFile)){
+      if(!current.has(id))current.set(id,row);
+    }
+  }
+  return current;
+}
+
+function seed(file,approvedFile){
+  const rows=publicationRows(file,approvedFile);
   return {catalogueIds:[...rows.keys()],results:[...rows.values()].map(row=>({
     ...row,status:row.entries.length?'ranked':'empty',
   }))};
 }
 
-function exportRankings(state,file){
-  const current=publicRows(file);
+function exportRankings(state,file,approvedFile){
+  const current=publicationRows(file,approvedFile);
   const reviewed=new Map(state.results.map(row=>[row.sourceId,row]));
   const records=[...current].map(([id,old])=>{
     const row=reviewed.get(id);
@@ -45,9 +56,13 @@ function exportRankings(state,file){
 
 if(require.main===module){
   const [action,input,output,stateFile]=process.argv.slice(2);
-  if(action==='seed')atomicJson(output,seed(input));
-  else if(action==='export')fs.writeFileSync(output,exportRankings(JSON.parse(fs.readFileSync(stateFile,'utf8')),input));
-  else if(action==='json')fs.writeFileSync(output,exportRankings(JSON.parse(fs.readFileSync(stateFile,'utf8')),input).slice('const OFFICIAL_RANK_SEED_051='.length,-2)+'\n');
+  // Reuse newer published rows and add any newly approved IDs from main.
+  const approvedFile=process.env.HWANSOO_COLLECTION_MODE==='rankings'
+    ?path.join(__dirname,'..','ranking-data.js')
+    :undefined;
+  if(action==='seed')atomicJson(output,seed(input,approvedFile));
+  else if(action==='export')fs.writeFileSync(output,exportRankings(JSON.parse(fs.readFileSync(stateFile,'utf8')),input,approvedFile));
+  else if(action==='json')fs.writeFileSync(output,exportRankings(JSON.parse(fs.readFileSync(stateFile,'utf8')),input,approvedFile).slice('const OFFICIAL_RANK_SEED_051='.length,-2)+'\n');
   else throw Error('Expected seed, export or json');
 }
 module.exports={seed,exportRankings};
