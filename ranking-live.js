@@ -91,7 +91,7 @@ function loadPublishedRankings_051(){
     for(const row of rows){
       if(!rankValidate_051(row))continue;
       const id='id:'+officialPetId(row.url), prior=approved[id];
-      if(prior&&row.checkedAt>=prior.checkedAt)fresh[id]=row;
+      if(!prior||row.checkedAt>=prior.checkedAt)fresh[id]=row;
     }
     if(!Object.keys(fresh).length)return;
     rankOverlay_051=fresh;

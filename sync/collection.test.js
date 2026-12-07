@@ -105,3 +105,33 @@ test('ranking refresh adds newly approved IDs without replacing newer published 
   const published=JSON.parse(exportRankings(state,live,approved).slice('const OFFICIAL_RANK_SEED_051='.length,-2));
   assert.deepEqual(published,[latest,{...added,checkedAt:'2026-12-01',entries:latest.entries}]);
 });
+
+test('patch discovery retains new ranking targets across runs, including retryable failures', t => {
+  const {seed, exportRankings}=require('./ranking_publication');
+  const {storedRankingTargets, refreshRankingTargets}=require('./ranking_targets');
+  const {build}=require('./build_recurring_ranking');
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'hwansoonyang-patch-'));
+  t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+  const filename=path.join(temp,'ranking.json');
+  const previousPet={name:'기존',sourceId:'992',url:detail('992'),checkedAt:'2026-12-07',entries:[]};
+  fs.writeFileSync(filename,JSON.stringify([previousPet]));
+
+  const prior=seed(filename);
+  const inventory=new Map([[detail('991'),'이전 미수집'],[detail('992'),'기존'],[detail('993'),'신규'],[detail('994'),'신규']]);
+  const {targets,cutoff}=refreshRankingTargets(prior,inventory);
+  assert.equal(cutoff,992);
+  assert.deepEqual([...targets.keys()],[detail('992'),detail('993'),detail('994')]);
+  const rankingTargets=[...targets].map(([url,name])=>({url,name,sourceId:new URL(url).searchParams.get('wr_id')}));
+  const result={...rankingTargets[1],checkedAt:'2026-12-08',status:'empty',entries:[]};
+  const merged=build(prior,{
+    inventoryVerified:true,patchId:40,rankingCutoff:cutoff,rankingTargets,
+    results:[result],errors:[{url:detail('994')}],complete:false,
+  },'2026-12-08T02:00:00Z');
+
+  const published=JSON.parse(exportRankings(merged,filename).slice('const OFFICIAL_RANK_SEED_051='.length,-2));
+  assert.deepEqual(published.map(row=>row.sourceId),['992','993']);
+  fs.writeFileSync(filename,JSON.stringify(published));
+  const next=seed(filename,undefined,merged);
+  assert.equal(next.patchId,40);
+  assert.deepEqual([...storedRankingTargets(next).keys()],[detail('992'),detail('993'),detail('994')]);
+});

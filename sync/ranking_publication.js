@@ -2,6 +2,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {detailUrl,sourceId,atomicJson}=require('./collection-common');
+const {storedRankingTargets}=require('./ranking_targets');
 
 function publicRows(file){
   const content=fs.readFileSync(file,'utf8').trim();
@@ -29,16 +30,35 @@ function publicationRows(file,approvedFile){
   return current;
 }
 
-function seed(file,approvedFile){
+function seed(file,approvedFile,inventory){
   const rows=publicationRows(file,approvedFile);
-  return {catalogueIds:[...rows.keys()],results:[...rows.values()].map(row=>({
+  const state={catalogueIds:[...rows.keys()],results:[...rows.values()].map(row=>({
     ...row,status:row.entries.length?'ranked':'empty',
   }))};
+  if(inventory){
+    const targets=storedRankingTargets(inventory);
+    for(const row of rows.values())targets.set(row.url,row.name);
+    Object.assign(state,{
+      patchId:inventory.patchId,
+      rankingCutoff:inventory.rankingCutoff,
+      rankingTargets:[...targets].map(([url,name])=>({url,name,sourceId:sourceId(url)})),
+    });
+  }
+  return state;
 }
 
 function exportRankings(state,file,approvedFile){
   const current=publicationRows(file,approvedFile);
   const reviewed=new Map(state.results.map(row=>[row.sourceId,row]));
+  if(state.rankingCutoff){
+    for(const target of state.rankingTargets||[]){
+      const id=target.sourceId;
+      const row=reviewed.get(id);
+      if(!current.has(id)&&row?.lastSuccessAt&&row.url===target.url&&Number(id)>state.rankingCutoff){
+        current.set(id,{name:row.name,url:row.url,sourceId:id,checkedAt:row.checkedAt,entries:row.entries});
+      }
+    }
+  }
   const records=[...current].map(([id,old])=>{
     const row=reviewed.get(id);
     if(!row||row.status!==(row.entries?.length?'ranked':'empty')||!Array.isArray(row.entries)||row.entries.length>3||
@@ -60,9 +80,12 @@ if(require.main===module){
   const approvedFile=process.env.HWANSOO_COLLECTION_MODE==='rankings'
     ?path.join(__dirname,'..','ranking-data.js')
     :undefined;
-  if(action==='seed')atomicJson(output,seed(input,approvedFile));
+  if(action==='seed')atomicJson(output,seed(input,approvedFile,stateFile&&JSON.parse(fs.readFileSync(stateFile,'utf8'))));
   else if(action==='export')fs.writeFileSync(output,exportRankings(JSON.parse(fs.readFileSync(stateFile,'utf8')),input,approvedFile));
   else if(action==='json')fs.writeFileSync(output,exportRankings(JSON.parse(fs.readFileSync(stateFile,'utf8')),input,approvedFile).slice('const OFFICIAL_RANK_SEED_051='.length,-2)+'\n');
-  else throw Error('Expected seed, export or json');
+  else if(action==='targets'){
+    const {patchId,rankingCutoff,rankingTargets}=JSON.parse(fs.readFileSync(input,'utf8'));
+    atomicJson(output,{patchId,rankingCutoff,rankingTargets});
+  }else throw Error('Expected seed, export, json or targets');
 }
 module.exports={seed,exportRankings};
