@@ -5,10 +5,9 @@ const rebirthDefaults = [
 ];
 const rebirthAllocations = rebirthDefaults.map(rows => rows.map(row => row.slice()));
 
-function resetRebirthDefaults() {
+function restoreRebirthDefaults() {
   levels = [140, 140, 140, 140, 140];
   rebirthAllocations[mode] = rebirthDefaults[mode].map(row => row.slice());
-  rebirth();
 }
 const colors=['#4ADE80','#60A5FA','#F87171','#FACC15'],els=['지','수','화','풍'],roles=['전체','1순','2순','3순','1완','2완'];const base=[[10,'수',['홉킨스(보스) 무지개'],['카라쿠(왼쪽) 무지개','카라쿠(오른쪽) 무지개'],0,'카라쿠 두마리>보스>개피'],[20,'수',['적 오로라'],['헷지(왼쪽) 무지개','헷지(오른쪽) 무지개'],0,'헷지 두마리>보스>개피'],[30,'지',[],[],0,'아라 두마리>보스>개피'],[40,'지',[],[],0,'매그노>보스>개피'],[50,'수',['마그노(보스 왼쪽) 무지개'],[],0,'마그노>머그노>매트노>개피'],[60,'수',[],[],0,'보투케스 두마리>보스>개피'],[70,'지',['오로라'],['혈기노 무지개'],1,'혈기노>라이쿠스>개피'],[80,'지',['보스 무지개','앞 비노 무지개'],['잔비노 무지개','뒤 비노 무지개'],2,'잔비노>기노>보스>개피'],[90,'수',[],['자피온 무지개'],2,'자피온>킹고르>뒷줄>개피'],[100,'수',['본드래곤(왼쪽) 무지개','아이스드래곤 무지개'],['본드래곤(오른쪽) 무지개','어스드래곤 무지개'],2,'본드래곤>뒷줄>개피'],[101,'지',['오로라','스노볼 무지개'],['엘크 무지개','카무르 무지개','케라스 무지개'],3,'멍클>엘크>개피']];if(!raid)raid=base;
 const btn=(s,fn,a=false)=>`<button class="${a?'active':''}" onclick="${esc(fn)}">${s}</button>`;function toast(s){let e=document.createElement('div');e.className='toast';e.textContent=s;document.body.append(e);setTimeout(()=>e.remove(),1800)}
@@ -109,7 +108,144 @@ function bar(p){return `<div class="bar">${els.map((e,i)=>`<span style="width:${
 function detail(i){let p=PETS[i];const manual=manualPets_050.has(p);app.innerHTML=`${btn('← 도감','history.back()')}<h1>${esc(p[0])}</h1><section>${bar(p)}${manual?'<p>수동 등록·추정치</p><p>기준 초기치 / S급 추정 성장률</p>':`<p>획득처: ${esc(p[16])}</p><p>${esc(p[14])} · ${esc(p[15])}</p>`}<div class="stats">${['공','방','순','체'].map((s,j)=>`<div>${s}<h3>${p[j+1]}</h3><small>${Number(p[j+5]).toFixed(3)}</small></div>`).join('')}</div><p>${manual?'공방순 합산 성장률':'총성장'} ${Number(p[9]).toFixed(3)}</p></section><section><h2>${manual?'레벨별 S급 추정 능력치':'정석 능력치'}</h2><label>레벨<input id="pl" type="number" min="1" value="140" oninput="baseline(${i})"></label><div id="baseline"></div></section>${manual?'':'<section><h2>동일 페트 랭킹</h2><small>실시간 데이터 연동 전</small></section>'}`;baseline(i)}function baseline(i){let p=PETS[i],l=Math.max(1,Number($('pl').value)||1);$('baseline').innerHTML='<div class="stats">'+['공','방','순','체'].map((s,j)=>`<div>${s}<h3>${Math.trunc(p[j+1]+p[j+5]*(l-1))}</h3></div>`).join('')+'</div>'}
 function rank(){app.innerHTML=`<h1>명예의 전당</h1><section><h2>동일 페트별 랭킹</h2><small>실시간 랭킹은 아직 연결되지 않았습니다. 아래는 제공된 라고고 공략 화면의 예시 기록입니다.</small><details><summary>라고고 · 전투력 TOP 3 (예시)</summary>${[['키아나',142,284,236,219,1425],['발리',141,280,236,217,1420],['오리다요',140,280,234,215,1412]].map((r,i)=>`<section><strong>${i+1}. ${r[0]} Lv.${r[1]}</strong><p class="big">${r[2]+r[3]+r[4]+r[5]/4}</p><div class="stats">${r.slice(2).map((v,j)=>`<div>${['공','방','순','체'][j]}<br>${v}</div>`).join('')}</div></section>`).join('')}</details></section>`}
 function calc(){app.innerHTML=`<h1>계산기</h1><section class="grid">${btn('환포 계산기',"go('rebirth')")}${btn('페트 판매 계산기',"go('sale')")}</section>`}let sl=100,sg=10;function sale(){app.innerHTML=`<h1>페트 판매 계산기</h1><section><label>판매 등급</label><div class="roles">${[[10,'일반등급'],[30,'2등급'],[50,'1등급']].map(([v,n])=>btn(n,`sg=${v};sale()`,sg===v)).join('')}</div></section><section style="border:1px solid #EDCB90"><label>판매 레벨</label><div class="levelrow">${btn('−','sl=Math.max(1,sl-1);sale()')}<input type="number" min="1" max="${XP.length+1}" style="font-size:32px;text-align:center" value="${sl}" oninput="sl=Number(this.value);saleResult()">${btn('+','sl=Math.min(XP.length+1,sl+1);sale()')}</div><div class="roles">${[80,90,100,110,120].map(v=>btn(v,`sl=${v};sale()`,sl===v)).join('')}</div></section><section id="saleout"></section>`;saleResult()}function saleResult(){let x=XP.slice(0,sl-1).reduce((a,b)=>a+b,0),price=sg*(sl*sl+sl-1);$('saleout').innerHTML=Number.isInteger(sl)&&sl>=1&&sl<=XP.length+1?`<small>예상 판매가격</small><div class="big">${num(price)} ST</div><p>누적 경험치 ${num(x)}</p><p>예상 사냥시간 ${(x/8000000).toFixed(2)}시간</p><p>시간당 판매금액 ${x?num(Math.round(price/(x/8000000))):'—'} ST</p><div class="stats grades">${[10,30,50].map((g,i)=>`<div>${['일반등급','2등급','1등급'][i]}<br>${num(g*(sl*sl+sl-1))}</div>`).join('')}</div><small>시간당 800만 경험치 기준 · Lv.1부터 · 순수익 아님</small>`:'지원 레벨 범위를 확인하세요.'}
-function rebCalc(){let prev=20,carry=[0,0,0,0],sumLv=0;return levels.map((l,i)=>{let total=prev+3*(l-1),a=rebirthAllocations[mode][i],s=mode===0?[a[0],a[1],a[2],total-a[0]-a[1]-a[2]]:[a[0],total-a[0]-a[1]-a[2],a[2],a[1]],real=s.map((v,j)=>v+carry[j]);sumLv+=l;let k=Math.trunc(total/12+20*(i+1)/4+(sumLv-85*(i+1))/4),den=real.reduce((a,b)=>a+b,0),raw=real.map(v=>Math.trunc((v/den*k+.5)*100)/100),ap=raw.map(Math.trunc);carry=raw.map((v,j)=>v-ap[j]);prev=ap.reduce((a,b)=>a+b,0)+10*(i+1);return {s,k,prev,ap,total}})}async function copyRebirth(){try{await navigator.clipboard.writeText(rebCalc().map((r,i)=>`${i+1}환: ${r.prev}`).join("\n"));toast("복사 완료")}catch{toast("복사 권한을 확인하세요")}} function rebirth(){let r=rebCalc()[stage];app.innerHTML=`<h1>환포 계산기</h1><section><div class="roles">${btn('순캐','mode=0;rebirth()',mode===0)}${btn('완캐','mode=1;rebirth()',mode===1)}</div><div class="roles">${levels.map((l,i)=>btn(`${i+1}환`,`stage=${i};rebirth()`,stage===i)).join('')}</div></section><section><label>환생 레벨<input type="number" min="1" value="${levels[stage]}" onchange="levels[stage]=Number(this.value);rebirth()"></label>${['체',mode===0?'완':'순','건'].map((n,i)=>`<label>${n}<input type="number" min="0" value="${rebirthAllocations[mode][stage][i]}" onchange="rebirthAllocations[mode][stage][${i}]=Number(this.value);rebirth()"></label>`).join('')}<div class="turn"><small>자동 배분 · ${mode===0?'순':'완'}</small><div class="big">${r.s[mode===0?3:1]}</div></div><div class="bar">${r.s.map((v,i)=>`<span style="width:${Math.max(0,v)/Math.max(1,r.total)*100}%;background:${colors[i]}"></span>`).join('')}</div><div class="stats">${r.s.map((v,i)=>`<div style="color:${colors[i]}">${['체','완','건','순'][i]}<br>${v}</div>`).join('')}</div>${btn('초기값 복원','resetRebirthDefaults()')}</section><section><small>${stage+1}환 결과 / 기준 최대 ${[66,98,130,161,192][stage]}</small><div class="big">${r.prev} 환포</div>${r.s.some(v=>v<0)?'<p>스탯 배분을 확인하세요.</p>':''}<div class="stats">${r.ap.map((v,i)=>`<div>${['체','완','건','순'][i]}<br>${v}</div>`).join('')}</div><div class="turn"><small>최대 환포 달성 여부</small><strong style="color:${r.prev===[66,98,130,161,192][stage]?colors[0]:colors[2]}">${r.prev===[66,98,130,161,192][stage]?'최대 환포 달성':'기준 최대와 차이 '+(r.prev-[66,98,130,161,192][stage])}</strong></div><details><summary>상세 계산 과정</summary><p>배분 가능 스탯 ${r.total} · 환포계수 ${r.k}</p><p>적용 환포 ${r.ap.join(' / ')}</p></details><div class="turn"><small>최종 5환 결과</small><div class="big">${rebCalc()[4].prev}</div></div>${btn('결과 복사','copyRebirth()')}<small>퀘스트 20점/환 고정 · 원본 공식 기반 테스트</small></section>`}
+function rebCalc(){let prev=20,carry=[0,0,0,0],sumLv=0;return levels.map((l,i)=>{let total=prev+3*(l-1),a=rebirthAllocations[mode][i],s=mode===0?[a[0],a[1],a[2],total-a[0]-a[1]-a[2]]:[a[0],total-a[0]-a[1]-a[2],a[2],a[1]],real=s.map((v,j)=>v+carry[j]);sumLv+=l;let k=Math.trunc(total/12+20*(i+1)/4+(sumLv-85*(i+1))/4),den=real.reduce((a,b)=>a+b,0),raw=real.map(v=>Math.trunc((v/den*k+.5)*100)/100),ap=raw.map(Math.trunc);carry=raw.map((v,j)=>v-ap[j]);prev=ap.reduce((a,b)=>a+b,0)+10*(i+1);return {s,k,prev,ap,total}})}
+
+const rebirthGoals = [66, 98, 130, 161, 192];
+
+function rebirth() {
+  app.innerHTML = `<div id="rebirth-planner">
+    <h1>환포 계산기</h1>
+    <p class="lead">1~5환 만포 플랜</p>
+    <div class="types" role="group" aria-label="캐릭터 유형">
+      <button type="button" data-mode="0" aria-pressed="true">순캐</button>
+      <button type="button" data-mode="1" aria-pressed="false">완캐</button>
+    </div>
+    <section class="hero" aria-label="최종 5환 예상 결과">
+      <div><div class="hero-label">5환 예상 환포</div><div class="score"><output id="rebirth-final-score"></output> <span>/ 192</span></div></div>
+      <output id="rebirth-final-status" class="verdict" aria-live="polite"></output>
+    </section>
+    <section class="steps">
+      <h2>환차별 예상 환포</h2>
+      <div class="rebirth-stages" id="rebirth-stages" role="group" aria-label="수정할 환차"></div>
+    </section>
+    <section class="editor" aria-labelledby="rebirth-editor-title">
+      <div class="editor-head"><h2 id="rebirth-editor-title">1환 스탯 배분</h2><p>목표 <strong id="rebirth-stage-target">66</strong> 환포</p></div>
+      <div class="section-row">
+        <label>환생 레벨<input id="rebirth-level" type="number" inputmode="numeric" min="1" step="1" required></label>
+        <p>배분 가능 <output id="rebirth-total"></output></p>
+      </div>
+      <div class="fields">
+        <label><span>체력</span><input id="rebirth-alloc-0" type="number" inputmode="numeric" min="0" step="1" required></label>
+        <label><span id="rebirth-manual-label">완력</span><input id="rebirth-alloc-1" type="number" inputmode="numeric" min="0" step="1" required></label>
+        <label><span>건강</span><input id="rebirth-alloc-2" type="number" inputmode="numeric" min="0" step="1" required></label>
+        <label><span id="rebirth-auto-label">순발 자동</span><output id="rebirth-auto" class="auto-value"></output></label>
+      </div>
+      <p id="rebirth-local-status" class="rebirth-local-status" aria-live="polite"></p>
+      <details><summary>상세 계산 과정</summary><p id="rebirth-detail"></p><p>환생 퀘스트 20점/환 기준</p></details>
+    </section>
+    <div class="actions"><button type="button" id="rebirth-reset">기본값 복원</button><button type="button" id="rebirth-copy">1~5환 결과 복사</button></div>
+    <p id="rebirth-feedback" class="rebirth-feedback" role="status"></p>
+  </div>`;
+  const planner = $('rebirth-planner');
+  const goals = rebirthGoals;
+  const allocationInputs = [0, 1, 2].map(index => $('rebirth-alloc-' + index));
+  const modeButtons = [...planner.querySelectorAll('[data-mode]')];
+  const stageButtons = goals.map((_, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = '<span>' + (index + 1) + '환</span><strong></strong>';
+    button.addEventListener('click', () => { stage = index; showInputs(); update(); });
+    $('rebirth-stages').append(button);
+    return button;
+  });
+
+  function showInputs() {
+    $('rebirth-level').value = levels[stage];
+    allocationInputs.forEach((input, index) => {
+      input.value = rebirthAllocations[mode][stage][index];
+    });
+    $('rebirth-manual-label').textContent = mode ? '순발' : '완력';
+    $('rebirth-auto-label').textContent = mode ? '완력 자동' : '순발 자동';
+    $('rebirth-editor-title').textContent = (stage + 1) + '환 스탯 배분';
+    $('rebirth-stage-target').textContent = goals[stage];
+    modeButtons.forEach((button, index) => button.setAttribute('aria-pressed', index === mode));
+    $('rebirth-feedback').textContent = '';
+  }
+
+  function readResults() {
+    const rows = rebCalc();
+    let valid = true;
+    return rows.map((row, index) => {
+      valid = valid && Number.isSafeInteger(levels[index]) && levels[index] >= 1
+        && row.s.every(value => Number.isSafeInteger(value) && value >= 0)
+        && Number.isSafeInteger(row.prev);
+      return valid ? row : null;
+    });
+  }
+
+  function difference(actual, target) {
+    if (actual === target) return '목표 달성';
+    const delta = actual - target;
+    return Math.abs(delta) + (delta < 0 ? '점 부족' : '점 초과');
+  }
+
+  function update() {
+    const rows = readResults();
+    const current = rows[stage];
+    const final = rows[4];
+    $('rebirth-final-score').textContent = final?.prev ?? '—';
+    $('rebirth-final-status').textContent = final ? difference(final.prev, goals[4]) : '입력 확인';
+    $('rebirth-final-status').dataset.state = !final || final.prev !== goals[4] ? 'warn' : 'good';
+    stageButtons.forEach((button, index) => {
+      const result = rows[index]?.prev ?? '—';
+      button.setAttribute('aria-pressed', index === stage);
+      button.setAttribute('aria-label', (index + 1) + '환, 예상 환포 ' + result);
+      button.querySelector('strong').textContent = result;
+    });
+    $('rebirth-total').textContent = current?.total ?? (stage === 0 && $('rebirth-level').validity.valid ? 20 + 3 * (levels[0] - 1) : '—');
+    $('rebirth-auto').textContent = current ? current.s[mode ? 1 : 3] : '—';
+    $('rebirth-local-status').textContent = current ? current.prev + ' 환포 · ' + difference(current.prev, goals[stage])
+      : '현재 또는 이전 환차의 레벨과 스탯 배분을 확인해 주세요.';
+    $('rebirth-local-status').dataset.state = !current || current.prev !== goals[stage] ? 'warn' : 'good';
+    $('rebirth-detail').textContent = current ? '환포계수 ' + current.k + ' · 적용 환포(체/완/건/순) ' + current.ap.join(' / ') : '유효한 값을 입력하면 계산 과정이 표시됩니다.';
+  }
+
+  modeButtons.forEach((button, index) => button.addEventListener('click', () => {
+    mode = index;
+    showInputs();
+    update();
+  }));
+  $('rebirth-level').addEventListener('input', event => {
+    levels[stage] = event.target.valueAsNumber;
+    update();
+  });
+  allocationInputs.forEach((input, index) => input.addEventListener('input', event => {
+    rebirthAllocations[mode][stage][index] = event.target.valueAsNumber;
+    update();
+  }));
+  $('rebirth-reset').addEventListener('click', () => {
+    restoreRebirthDefaults();
+    showInputs();
+    update();
+    $('rebirth-feedback').textContent = '선택한 캐릭터 유형의 기본 스탯과 환생 레벨을 복원했어요.';
+  });
+  $('rebirth-copy').addEventListener('click', async () => {
+    const rows = readResults();
+    if (rows.some(row => !row)) {
+      $('rebirth-feedback').textContent = '입력값을 확인한 후 복사해 주세요.';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(rows.map((row, index) => (index + 1) + '환: ' + row.prev).join('\n'));
+      $('rebirth-feedback').textContent = '1~5환 결과를 복사했어요.';
+    } catch {
+      $('rebirth-feedback').textContent = rows.map((row, index) => (index + 1) + '환 ' + row.prev).join(' · ');
+    }
+  });
+  showInputs();
+  update();
+}
+
 function guide(){app.innerHTML=`<h1>모험가의 지침서</h1><section class="grid">${['전체','레이드','라돈타','아이템','퀘스트','기타 TIP'].map(c=>btn(c,`cat='${c}';guide()`,cat===c)).join('')}</section><section>${btn('라돈타 실전 공략 바로가기',"go('raid')")}</section><section><h2>필수 공략</h2>${btn('신규 유저 육성 가이드',"toast('작성 중입니다')")}</section>${posts.filter(p=>p.pub&&(cat==='전체'||p.cat===cat)).map(p=>`<section><small>${esc(p.cat)}</small><h2>${esc(p.title)}</h2><div style="white-space:pre-wrap">${esc(p.body)}</div></section>`).join('')||'<section class="muted">등록된 공략이 없습니다.</section>'}`}
 function raidDamageOrder(order){
   return `<section><h2 style="color:#F87171">딜 순서</h2>${order.split('>').map((s,j)=>`<div class="turn"><strong style="color:${j===0?'#F87171':'inherit'}">${j+1}. ${esc(s)}</strong></div>`).join('')}</section>`;

@@ -1,0 +1,57 @@
+#rebirth-planner{--surface:#1b2836;--field:#14202d;--line:#344457;--text:#f1f5fa;--muted:#adbccd;--gold:#f4ce8b;--ink:#261a0e;--good:#9de2bd;--warn:#ffb5a4}
+#rebirth-planner{color:var(--text);line-height:1.45}
+#rebirth-planner h1{margin:18px 0 3px;font-size:29px;letter-spacing:-.055em}
+#rebirth-planner h2{margin:0;font-size:19px;letter-spacing:-.035em}
+#rebirth-planner p{margin:0}
+#rebirth-planner .lead{color:var(--muted);margin-bottom:18px;font-size:14px}
+#rebirth-planner button,#rebirth-planner input{font:inherit;color:inherit}
+#rebirth-planner button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-weight:650}
+#rebirth-planner button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+#rebirth-planner button:focus-visible,#rebirth-planner input:focus-visible,#rebirth-planner summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#rebirth-planner .types{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+#rebirth-planner .hero{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:17px;background:linear-gradient(122deg,#342c25,#1a2430 78%);border:1px solid #776146}
+#rebirth-planner .hero-label{color:#e2d4c3;font-size:14px}
+#rebirth-planner .score{font-size:43px;font-weight:800;letter-spacing:-.055em;color:var(--gold);line-height:1.15;margin:2px 0}
+#rebirth-planner .score span{font-size:19px;color:#debd87;font-weight:600;letter-spacing:-.02em}
+#rebirth-planner .verdict{padding:6px 9px;border-radius:8px;background:#223d34;color:var(--good);font-size:13px;font-weight:750;text-align:center}
+#rebirth-planner .verdict[data-state=warn]{background:#49312c;color:var(--warn)}
+#rebirth-planner .steps{margin:16px 0}
+#rebirth-planner .steps h2{margin-bottom:7px;font-size:15px}
+#rebirth-planner .stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#rebirth-planner .stages button{padding:7px 2px;min-height:59px}
+#rebirth-planner .stages span,#rebirth-planner .stages strong{display:block}
+#rebirth-planner .stages span{font-size:13px}
+#rebirth-planner .stages strong{font-size:18px}
+#rebirth-planner .editor{padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+#rebirth-planner .editor-head,#rebirth-planner .section-row,#rebirth-planner .actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#rebirth-planner .editor-head p{color:var(--muted);font-size:13px;white-space:nowrap}
+#rebirth-planner .section-row{margin:11px 0 8px;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}
+#rebirth-planner .section-row input{width:72px;display:inline-block;margin-left:7px}
+#rebirth-planner .section-row output{color:var(--gold);font-weight:750}
+#rebirth-planner .fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#rebirth-planner .fields label{display:block;color:var(--muted);font-size:13px}
+#rebirth-planner .fields label span{display:block;margin-bottom:4px}
+#rebirth-planner input,#rebirth-planner .auto-value{width:100%;height:42px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--field);text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+#rebirth-planner .auto-value{display:grid;place-items:center;color:var(--gold);background:#302b24;border-color:#64563f;font-weight:750}
+#rebirth-planner .local-status{font-size:14px;margin-top:10px;color:var(--good)}
+#rebirth-planner .local-status[data-state=warn]{color:var(--warn)}
+#rebirth-planner details{margin-top:12px;font-size:14px;color:var(--muted)}
+#rebirth-planner summary{cursor:pointer;min-height:28px}
+#rebirth-planner details p{margin-top:6px}
+#rebirth-planner .actions{margin-top:12px;justify-content:stretch}
+#rebirth-planner .actions button{flex:1;padding:4px 7px}
+#rebirth-planner .actions button:last-child{color:var(--gold)}
+#rebirth-planner .feedback{margin-top:8px;color:var(--muted);font-size:13px}
+#rebirth-planner .feedback:empty{display:none}
+
+@media (max-width: 355px) {
+  #rebirth-planner .editor { padding: 10px; }
+  #rebirth-planner .hero { padding: 12px; }
+  #rebirth-planner .section-row { gap: 6px; }
+  #rebirth-planner .section-row input { width: 53px; }
+}
+#rebirth-planner section{margin:0}
+#rebirth-planner .steps{margin:16px 0;padding:0;background:none}
+#rebirth-planner button{width:auto}
+#rebirth-planner input{margin:0}
+#rebirth-planner .section-row input{margin-left:7px}
