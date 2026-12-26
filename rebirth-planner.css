@@ -17,11 +17,21 @@
 #rebirth-planner .verdict[data-state=warn]{background:#49312c;color:var(--warn)}
 #rebirth-planner .steps{margin:16px 0}
 #rebirth-planner .steps h2{margin-bottom:7px;font-size:15px}
-#rebirth-planner .stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-#rebirth-planner .stages button{padding:7px 2px;min-height:59px}
-#rebirth-planner .stages span,#rebirth-planner .stages strong{display:block}
-#rebirth-planner .stages span{font-size:13px}
-#rebirth-planner .stages strong{font-size:18px}
+#rebirth-planner #rebirth-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#rebirth-planner #rebirth-stages > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 59px;
+  padding: 7px 2px;
+  line-height: 1.2;
+}
+#rebirth-planner #rebirth-stages span,#rebirth-planner #rebirth-stages strong{display:block}
+#rebirth-planner #rebirth-stages span{font-size:13px}
+#rebirth-planner #rebirth-stages strong{font-size:18px}
 #rebirth-planner .editor{padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
 #rebirth-planner .editor-head,#rebirth-planner .section-row,#rebirth-planner .actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #rebirth-planner .editor-head p{color:var(--muted);font-size:13px;white-space:nowrap}
